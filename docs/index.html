@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Learning Egocentric In-Hand Object Segmentation through Weak Supervision
+      from Human Narrations
+    </title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__content">
+          <h1 class="hero__title">
+            Learning Egocentric In-Hand Object Segmentation through Weak
+            Supervision from Human Narrations
+          </h1>
+          <div class="hero__authors">
+            Nicola Messina, Rosario Leonardi, Luca Ciampi, Fabio Carrara, <br />
+            Giovanni Maria Farinella, Fabrizio Falchi, Antonino Furnari
+          </div>
+          <div class="hero__paper-id">Under Review</div>
+
+          <div class="hero__buttons">
+            <a href="#" class="btn btn--primary"> 📄 Download Paper </a>
+            <a href="https://github.com/fpv-iplab/WISH" class="btn btn--secondary"> 💻 View Code </a>
+            <a href="#citation" class="btn btn--outline"> 📋 Cite This Work </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section class="section" id="abstract">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Abstract</h2>
+        </div>
+        <div class="card">
+          <div class="card__body">
+            <p class="abstract__text">
+              Pixel-level recognition of objects manipulated by the user from
+              egocentric images enables key applications spanning assistive
+              technologies, industrial safety, and activity monitoring. However,
+              progress in this area is currently hindered by the scarcity of
+              annotated datasets, as existing approaches rely on costly manual
+              labels.
+            </p>
+            <p class="abstract__text">
+              In this paper, we propose to learn human-object interaction
+              detection leveraging narrations – natural language descriptions of
+              the actions performed by the camera wearer which contain clues
+              about manipulated objects (e.g., "I am pouring vegetables from the
+              chopping board to the pan"). Narrations provide a form of weak
+              supervision that is cheap to acquire and readily available in
+              state-of-the-art egocentric datasets.
+            </p>
+            <p class="abstract__text">
+              We introduce
+              <strong
+                >Narration-Supervised in-Hand Object Segmentation
+                (NS-iHOS)</strong
+              >, a novel task where models have to learn to segment in-hand
+              objects by learning from natural-language narrations. We showcase
+              the potential of the task by proposing
+              <strong
+                >Weakly-Supervised In-hand Object Segmentation from Human
+                Narrations (WISH)</strong
+              >, an end-to-end model distilling knowledge from narrations to
+              learn plausible hand-object associations and enable in-hand object
+              segmentation without using narrations at test time.
+            </p>
+            <p class="abstract__text">
+              We benchmark WISH against different baselines based on
+              open-vocabulary object detectors and vision-language models,
+              showing the superiority of its design. Experiments on
+              EPIC-Kitchens and Ego4D show that WISH surpasses all baselines,
+              recovering <strong>more than 50% of the performance</strong> of
+              fully supervised methods, without employing fine-grained
+              pixel-wise annotations.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="half-line" />
+
+    <!-- Contributions -->
+    <section class="section" id="contributions">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Key Contributions</h2>
+        </div>
+        <div class="contributions">
+          <div class="contribution-card">
+            <div class="contribution__number">1</div>
+            <div class="contribution__content">
+              <h3>NS-iHOS Task</h3>
+              <p>
+                We introduce NS-iHOS, the novel task of training models to
+                segment in-hand objects using only narrations as supervision
+              </p>
+            </div>
+          </div>
+          <div class="contribution-card">
+            <div class="contribution__number">2</div>
+            <div class="contribution__content">
+              <h3>WISH Architecture</h3>
+              <p>
+                We propose WISH, a new architecture able to leverage narrations
+                at training time to learn in-hand object segmentation, and able
+                to perform inference on images only
+              </p>
+            </div>
+          </div>
+          <div class="contribution-card">
+            <div class="contribution__number">3</div>
+            <div class="contribution__content">
+              <h3>Curated Benchmark</h3>
+              <p>
+                We establish a curated benchmark for NS-iHOS, relying on
+                existing hand-object segmentation datasets based on
+                EPIC-Kitchens and Ego4D datasets
+              </p>
+            </div>
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: var(--space-32);
+          "
+        >
+          <img
+            src="img/fig_teaser_wish.png"
+            style="max-width: 80%; height: auto; display: block"
+          />
+        </div>
+      </div>
+    </section>
+
+    <hr class="half-line" />
+
+    <!-- Methodology -->
+    <section class="section" id="methodology">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">
+            Weakly-Supervised In-hand Object Segmentation from Human Narrations
+            (WISH)
+          </h2>
+        </div>
+        <div class="card">
+          <div class="card__body">
+            <div
+              style="
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin-top: var(--space-32);
+                margin-bottom: var(--space-32);
+              "
+            >
+              <img
+                src="img/fig_architecture-1.png"
+                style="max-width: 100%; height: auto; display: block"
+              />
+            </div>
+            <p class="method__description">
+              <strong>The Architecture of WISH:</strong> Our model operates in
+              two stages sharing a common backbone. <strong>(a)</strong> An
+              object segmenter and a CLIP-based backbone extract visual
+              embeddings for all object and hand proposals.
+              <strong>(b)</strong> In Stage 1, we learn a shared embedding space
+              to align hand-specific noun phrases from narrations with their
+              corresponding visual object embeddings. <strong>(c)</strong> In
+              Stage 2, we generate pseudo-labels from this alignment to train
+              two specialized heads: a Contactness head (C) and a Matching head
+              (M). At test time, only the backbone and Stage 2 are used for
+              narration-free in-hand object segmentation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="half-line" />
+
+    <!-- Results -->
+    <section class="section" id="results">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Results</h2>
+        </div>
+
+        <div class="results">
+          <div class="result-card">
+            <h3 class="result__title">EPIC-Kitchens Dataset</h3>
+            <div class="table-container">
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>E</th>
+                    <th>L</th>
+                    <th>R</th>
+                    <th>B</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight-row">
+                    <td><strong>WISH + GSAM</strong></td>
+                    <td>27.66</td>
+                    <td>19.49</td>
+                    <td>15.63</td>
+                    <td>13.55</td>
+                  </tr>
+                  <tr>
+                    <td>Fully Supervised</td>
+                    <td>50.29</td>
+                    <td>37.86</td>
+                    <td>37.34</td>
+                    <td>19.25</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="performance-note">
+              <span class="status status--success"
+                >55% performance recovery</span
+              >
+            </div>
+          </div>
+
+          <div class="result-card">
+            <h3 class="result__title">Ego4D Dataset</h3>
+            <div class="table-container">
+              <table class="results-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>E</th>
+                    <th>L</th>
+                    <th>R</th>
+                    <th>B</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight-row">
+                    <td><strong>WISH + GSAM</strong></td>
+                    <td>23.61</td>
+                    <td>14.23</td>
+                    <td>20.18</td>
+                    <td>9.96</td>
+                  </tr>
+                  <tr>
+                    <td>Fully Supervised</td>
+                    <td>55.29</td>
+                    <td>34.55</td>
+                    <td>39.43</td>
+                    <td>30.18</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="performance-note">
+              <span class="status status--success"
+                >43% performance recovery</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="results-summary">
+          <p>
+            The results demonstrate that WISH significantly outperforms all
+            baselines, recovering more than 50% of the performance of fully
+            supervised methods without using fine-grained pixel-wise
+            annotations.
+          </p>
+          <div
+            style="
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              margin-top: var(--space-32);
+              margin-bottom: var(--space-32);
+            "
+          >
+            <img
+              src="img/qualitative_ek_ego-1.png"
+              style="max-width: 100%; height: auto; display: block"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="half-line" />
+
+    <!-- Citation -->
+    <section class="section" id="citation">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Citation</h2>
+        </div>
+        <div class="card">
+          <div class="card__body">
+            <p>If you use this work in your research, please cite:</p>
+            <div class="citation-block">
+              <pre class="bibtex"><code>Coming soon!</code></pre>
+              <div class="copy-notice">
+                <span class="copy-text">Click to select and copy BibTeX</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="half-line" />
+
+    <!-- Resources -->
+    <section class="section" id="resources">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title">Resources</h2>
+        </div>
+        <div class="resources">
+          <div class="resource-card">
+            <div class="resource__icon">📄</div>
+            <h3 class="resource__title">Paper</h3>
+            <a href="#" class="btn btn--primary btn--sm">Download PDF</a>
+          </div>
+
+          <div class="resource-card">
+            <div class="resource__icon">💻</div>
+            <h3 class="resource__title">Code</h3>
+            <a href="https://github.com/fpv-iplab/WISH" class="btn btn--primary btn--sm">View Code</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="half-line" />
+
+    <!-- LOGOS-->
+    <section class="section">
+      <div class="container">
+        <div class="contributions">
+          <img
+            src="img/logo_p.png"
+            style="max-width: 100%; height: auto; display: block"
+          />
+          <img
+            src="img/UniCT-Logo-Nero.png"
+            style="max-width: 100%; height: auto; display: block"
+          />
+          <img
+            src="img/iplablogo.png"
+            style="max-width: 100%; height: auto; display: block"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__content">
+          <p>© Image Processing Laboratory 2025</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
