@@ -689,6 +689,23 @@ select.form-control {
   margin-bottom: 0;
 }
 
+/* Logos */
+.logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-24);
+  margin-top: var(--space-32);
+  justify-content: center; /* centra la griglia */
+  justify-items: center;   /* centra i loghi nelle celle */
+  align-items: center;
+}
+
+.logos img {
+  max-width: 300px;
+  width: 100%;
+  height: auto;
+}
+
 /* Contributions */
 .contributions {
   display: grid;
